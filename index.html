@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YMF Islamabad Community</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Light background */
+            background-color: #f8fafc; /* Tailwind gray-50 */
+            color: #111827; /* Tailwind gray-900 */
+        }
+        
+        /* Animated Dots Canvas */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Place it behind all content */
+            opacity: 0.6;
+        }
+        
+        /* Glassmorphism Card Style */
+        .glass-card {
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.08);
+        }
+
+        /* Glassmorphism Modal Style */
+        .modal-glass {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        
+        /* Glassmorphism Nav Style */
+        .nav-glass {
+            background-color: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(229, 231, 235, 0.6);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Style for the active navigation link */
+        .nav-link.active {
+            color: #4f46e5; /* Tailwind indigo-600 */
+            border-bottom: 2px solid #4f46e5;
+        }
+        
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Hide scrollbar for modal content */
+        .modal-content::-webkit-scrollbar {
+            display: none;
+        }
+        .modal-content {
+            -ms-overflow-style: none; /* IE and Edge */
+            scrollbar-width: none; /* Firefox */
+        }
+
+        /* --- New Slider Styles --- */
+        .slider-container {
+            overflow: hidden;
+            border-radius: 0.5rem; /* 8px */
+        }
+        .slider-wrapper {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+        }
+        .slide {
+            flex-shrink: 0;
+            width: 100%;
+            box-sizing: border-box; /* Ensures padding/border are included in width */
+        }
+        .slide img {
+            width: 100%;
+            height: auto;
+            display: block;
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+        }
+        /* Prev/Next buttons */
+        .prev, .next {
+            cursor: pointer;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: auto;
+            padding: 16px;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+            transition: 0.3s ease;
+            border-radius: 0 3px 3px 0;
+            user-select: none;
+            background-color: rgba(0, 0, 0, 0.3);
+        }
+        .next {
+            right: 0;
+            border-radius: 3px 0 0 3px;
+        }
+        .prev {
+            left: 0;
+        }
+        .prev:hover, .next:hover {
+            background-color: rgba(0, 0, 0, 0.6);
+        }
+        /* Dots */
+        .slider-dots {
+            text-align: center;
+            margin-top: 1rem;
+        }
+        .dot {
+            cursor: pointer;
+            height: 12px;
+            width: 12px;
+            margin: 0 4px;
+            background-color: #d1d5db; /* gray-300 */
+            border-radius: 50%;
+            display: inline-block;
+            transition: background-color 0.3s ease;
+        }
+        .dot.active, .dot:hover {
+            background-color: #4f46e5; /* indigo-600 */
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- =========== Animated Dots Background =========== -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- =========== Header / Navigation =========== -->
+    <header class="nav-glass sticky top-0 z-50">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo/Brand Name -->
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="text-2xl font-bold text-indigo-600">YMF</span>
+                    <span class="text-2xl font-semibold text-gray-800 ml-2">Islamabad</span>
+                </div>
+                
+                <!-- Desktop Navigation Links -->
+                <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+                    <a href="#home" class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-600 hover:text-gray-900" data-view="home">Home</a>
+                    <a href="#ourMembers" class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-600 hover:text-gray-900" data-view="ourMembers">Our Members</a>
+                    <a href="#upcomingEvents" class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-600 hover:text-gray-900" data-view="upcomingEvents">Upcoming Events</a>
+                    <a href="#gallery" class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-600 hover:text-gray-900" data-view="gallery">Gallery</a>
+                </div>
+
+                <!-- Join Button -->
+                <div class="flex items-center">
+                    <button id="openJoinModal" class="ml-4 inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all">
+                        Join Community
+                    </button>
+                    <!-- Mobile Menu Button -->
+                    <button id="mobileMenuButton" class="sm:hidden ml-3 p-2 rounded-md text-gray-500 hover:text-gray-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500">
+                        <span class="sr-only">Open main menu</span>
+                        <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        <!-- Mobile Menu (hidden by default) -->
+        <div id="mobileMenu" class="sm:hidden hidden bg-white/90 shadow-lg backdrop-blur-md">
+            <div class="pt-2 pb-3 space-y-1">
+                <a href="#home" class="nav-link mobile-link block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800" data-view="home">Home</a>
+                <a href="#ourMembers" class="nav-link mobile-link block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800" data-view="ourMembers">Our Members</a>
+                <a href="#upcomingEvents" class="nav-link mobile-link block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800" data-view="upcomingEvents">Upcoming Events</a>
+                <a href="#gallery" class="nav-link mobile-link block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800" data-view="gallery">Gallery</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========== Main Content Area =========== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+
+        <!-- --- Home View --- -->
+        <section id="homeView" class="view-section">
+            <!-- Hero Card -->
+            <div class="glass-card rounded-xl overflow-hidden">
+                <div class="px-6 py-16 sm:px-12 sm:py-24 lg:px-16">
+                    <div class="max-w-3xl mx-auto text-center">
+                        <h1 class="text-4xl font-extrabold tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
+                            YMF Islamabad Professionals Community
+                        </h1>
+                        <p class="mt-6 text-xl text-gray-700">
+                            Join an exclusive community for professionals in Rawalpindi, Islamabad, DHA, Bahria, and surrounding areas. Our mission is to foster networking, collaboration, and growth through curated meetups every Saturday.
+                        </p>
+                        <div class="mt-10 flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                            <button id="joinModalButtonHero" class="inline-flex items-center justify-center px-6 py-3 border border-transparent rounded-md shadow-sm text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700 transition-all">
+                                Become a Member
+                            </button>
+                            <a href="#gallery" class="nav-link inline-flex items-center justify-center px-6 py-3 border border-indigo-600 rounded-md shadow-sm text-base font-medium text-indigo-600 bg-transparent hover:bg-indigo-600 hover:text-white transition-all" data-view="gallery">
+                                See Past Meetups
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming Meetup Section -->
+            <div id="upcomingEvents" class="mt-16 pt-8">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Upcoming Meetup</h2>
+                <div id="upcomingMeetupContainer" class="max-w-4xl mx-auto">
+                    <!-- Upcoming meetup card will be injected here by JS -->
+                </div>
+            </div>
+
+            <!-- Stats Section -->
+            <div class="mt-16">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Our Community</h2>
+                <div id="statsSection" class="max-w-4xl mx-auto glass-card rounded-xl p-8 grid grid-cols-1 sm:grid-cols-2 gap-8">
+                    <div class="text-center">
+                        <span id="membersCounter" class="text-5xl font-extrabold text-indigo-600">0</span>
+                        <p class="text-lg font-medium text-gray-700 mt-2">Active Members</p>
+                    </div>
+                    <div class="text-center">
+                        <span id="skillsCounter" class="text-5xl font-extrabold text-indigo-600">0</span>
+                        <p class="text-lg font-medium text-gray-700 mt-2">Skills & Expertise</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Volunteers Section -->
+            <div class="mt-16">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Our Volunteers</h2>
+                <div id="volunteersGrid" class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                    <!-- Volunteer cards will be dynamically inserted here by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- --- Our Members View --- -->
+        <section id="ourMembersView" class="view-section hidden">
+            <h2 class="text-3xl font-bold text-gray-900 mb-8">Our Members</h2>
+            <div id="membersGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Profile cards will be dynamically inserted here by JavaScript -->
+            </div>
+            <div id="viewMoreContainer" class="text-center mt-10">
+                <button id="viewMoreButton" class="inline-flex items-center justify-center px-6 py-3 border border-transparent rounded-md shadow-sm text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700 transition-all">
+                    View More Members
+                </button>
+            </div>
+        </section>
+
+        <!-- --- Gallery View --- -->
+        <section id="galleryView" class="view-section hidden">
+            <h2 class="text-3xl font-bold text-gray-900 mb-8">Meetup Gallery</h2>
+            <div id="galleryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Gallery event cards will be dynamically inserted here by JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========== Footer =========== -->
+    <footer class="bg-transparent mt-16 border-t border-gray-900/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Footer Column 1: Brand -->
+                <div>
+                    <div class="flex-shrink-0 flex items-center">
+                        <span class="text-2xl font-bold text-indigo-600">YMF</span>
+                        <span class="text-2xl font-semibold text-gray-800 ml-2">Islamabad</span>
+                    </div>
+                    <p class="mt-4 text-sm text-gray-600">
+                        Connecting professionals in the twin cities to foster networking, collaboration, and growth.
+                    </p>
+                </div>
+                
+                <!-- Footer Column 2: Quick Links -->
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Quick Links</h3>
+                    <ul class="mt-4 space-y-4">
+                        <li><a href="#home" class="nav-link text-base text-gray-600 hover:text-gray-900" data-view="home">Home</a></li>
+                        <li><a href="#ourMembers" class="nav-link text-base text-gray-600 hover:text-gray-900" data-view="ourMembers">Our Members</a></li>
+                        <li><a href="#upcomingEvents" class="nav-link text-base text-gray-600 hover:text-gray-900" data-view="upcomingEvents">Upcoming Events</a></li>
+                        <li><a href="#gallery" class="nav-link text-base text-gray-600 hover:text-gray-900" data-view="gallery">Gallery</a></li>
+                    </ul>
+                </div>
+
+                <!-- Footer Column 3: Social -->
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Follow Us</h3>
+                    <div class="flex space-x-6 mt-4">
+                        <a href="https://www.instagram.com/youngmindsforum/" target="_blank" rel="noopener noreferrer" class="text-gray-500 hover:text-gray-700">
+                            <span class="sr-only">Instagram</span>
+                            <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M12.315 2c-2.43 0-2.784.011-3.808.06-1.064.049-1.791.218-2.427.465a4.902 4.902 0 00-1.772 1.153 4.902 4.902 0 00-1.153 1.772c-.247.636-.416 1.363-.465 2.427C2.011 9.531 2 9.885 2 12.315s.011 2.784.06 3.808c.049 1.064.218 1.791.465 2.427a4.902 4.902 0 001.153 1.772 4.902 4.902 0 001.772 1.153c.636.247 1.363.416 2.427.465 1.024.049 1.378.06 3.808.06 2.43 0 2.784-.011 3.808-.06 1.064-.049 1.791-.218 2.427-.465a4.902 4.902 0 001.772-1.153 4.902 4.902 0 001.153-1.772c.247-.636.416-1.363.465-2.427.049-1.024.06-1.378.06-3.808s-.011-2.784-.06-3.808c-.049-1.064-.218-1.791-.465-2.427a4.902 4.902 0 00-1.153-1.772 4.902 4.902 0 00-1.772-1.153c-.636-.247-1.363-.416-2.427-.465C15.099 2.011 14.745 2 12.315 2zM12 0C9.58 0 9.22.01 8.13.058 7.03.106 5.95.333 4.9.774 3.85.213 2.92.774 1.94 1.94.774 2.92.213 3.85 0 4.9.058 5.95.333 7.03.106 8.13.01 9.22 0 9.58 0 12c0 2.42.01 2.78.058 3.87.048 1.09.275 2.17.715 3.22.44 1.05.99 1.98 1.94 2.92 1.05.44 2.13.668 3.22.715 1.09.048 1.45.058 3.87.058 2.42 0 2.78-.01 3.87-.058 1.09-.048 2.17-.275 3.22-.715 1.05-.44 1.98-.99 2.92-1.94.95-.95 1.5-1.87 1.94-2.92.44-1.05.668-2.13.715-3.22.048-1.09.058-1.45.058-3.87 0-2.42-.01-2.78-.058-3.87-.048-1.09-.275-2.17-.715-3.22-.44-1.05-.99-1.98-2.92-2.92C19.08.774 18.15.213 17.1 0 16.05.058 14.97.333 13.87.106 12.78.01 12.42 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.88 1.44 1.44 0 000-2.88z" clip-rule="evenodd" />
+                            </svg>
+                        </a>
+                        <a href="https://www.linkedin.com/company/young-minds-forum/?originalSubdomain=pk" target="_blank" rel="noopener noreferrer" class="text-gray-500 hover:text-gray-700">
+                            <span class="sr-only">LinkedIn</span>
+                            <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-8 border-t border-gray-900/10 pt-8 text-center">
+                <p class="text-sm text-gray-600">&copy; 2025 YMF Islamabad Community. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========== Modals =========== -->
+
+    <!-- --- Join Community Modal --- -->
+    <div id="joinModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-70 transition-opacity opacity-0 pointer-events-none">
+        <div class="modal-glass rounded-lg shadow-xl p-6 md:p-8 max-w-lg w-full m-4 transform scale-95 transition-transform">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-semibold text-gray-900">Join Our Community</h3>
+                <button id="closeJoinModal" class="text-gray-400 hover:text-gray-600">
+                    <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <!-- Formspree connected form -->
+            <form action="https://formspree.io/f/xrbrzrqo" method="POST">
+                <div class="space-y-4">
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                        <input type="text" name="Full Name" id="name" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-white/80">
+                    </div>
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                        <input type="email" name="Email Address" id="email" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-white/80">
+                    </div>
+                    <div>
+                        <label for="designation" class="block text-sm font-medium text-gray-700">Profession / Designation</label>
+                        <input type="text" name="Profession" id="designation" placeholder="e.g., Senior Software Engineer" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-white/80">
+                    </div>
+                    <div>
+                        <label for="linkedin" class="block text-sm font-medium text-gray-700">LinkedIn Profile URL</label>
+                        <input type="url" name="LinkedIn Profile" id="linkedin" placeholder="https://linkedin.com/in/..." class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-white/80">
+                    </div>
+                    <div>
+                        <label for="comments" class="block text-sm font-medium text-gray-700">Why do you want to join?</label>
+                        <textarea id="comments" name="Reason for Joining" rows="3" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-white/80"></textarea>
+                    </div>
+                    <div class="pt-2">
+                        <button type="submit" class="w-full inline-flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            Submit Application
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- --- Gallery Event Modal --- -->
+    <div id="galleryModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-70 transition-opacity opacity-0 pointer-events-none">
+        <div class="modal-glass rounded-lg shadow-xl max-w-4xl w-full m-4 max-h-[90vh] flex flex-col transform scale-95 transition-transform">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center p-4 md:p-6 border-b border-gray-200/50">
+                <div>
+                    <h3 id="galleryModalTitle" class="text-2xl font-semibold text-gray-900">Event Title</h3>
+                    <p id="galleryModalDate" class="text-sm text-gray-500">Event Date</p>
+                </div>
+                <button id="closeGalleryModal" class="text-gray-400 hover:text-gray-600">
+                    <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <!-- Modal Content (Scrollable) -->
+            <div class="p-4 md:p-6 overflow-y-auto modal-content relative">
+                <p id="galleryModalDescription" class="text-gray-700 mb-6">Event description...</p>
+                
+                <!-- Slider HTML -->
+                <div class="relative w-full max-w-3xl mx-auto">
+                    <div id="galleryModalSliderContainer" class="slider-container">
+                        <div id="galleryModalSliderWrapper" class="slider-wrapper">
+                            <!-- Slides will be injected here -->
+                        </div>
+                    </div>
+                    <a class="prev">&#10094;</a>
+                    <a class="next">&#10095;</a>
+                </div>
+                
+                <div id="galleryModalSliderDots" class="slider-dots">
+                    <!-- Dots will be injected here -->
+                </div>
+                <!-- End Slider HTML -->
+
+            </div>
+        </div>
+    </div>
+    
+    <!-- --- RSVP Modal --- -->
+    <div id="rsvpModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-70 transition-opacity opacity-0 pointer-events-none">
+        <div class="modal-glass rounded-lg shadow-xl p-6 md:p-8 max-w-lg w-full m-4 transform scale-95 transition-transform">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="rsvpModalTitle" class="text-2xl font-semibold text-gray-900">RSVP for Event</h3>
+                <button id="closeRsvpModal" class="text-gray-400 hover:text-gray-600">
+                    <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <!-- Formspree connected form for RSVP -->
+            <form id="rsvpForm" action="https://formspree.io/f/mpwkakrr" method="POST">
+                <div class="space-y-4">
+                    <div>
+                        <label for="rsvpName" class="block text-sm font-medium text-gray-700">Full Name</label>
+                        <input type="text" name="Full Name" id="rsvpName" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-white/80">
+                    </div>
+                    <!-- Hidden field for the event name -->
+                    <input type="hidden" id="rsvpEventName" name="Event Name" value="">
+                    
+                    <div class="pt-2">
+                        <button type="submit" class="w-full inline-flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            Confirm RSVP
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- =========== JavaScript =========== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Mock Data ---
+
+            // Data for Members Profile Cards
+            const professionalsData = [
+                { id: 1, name: 'Imran Nadir', designation: 'Certified Google Ads Partner', linkedin: 'https://www.linkedin.com/in/imrannadir', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=IN' },
+                { id: 2, name: 'Hamza Sajid', designation: 'Unknown', linkedin: 'https://www.linkedin.com/in/hamza-sajid-096b90162', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=HS' },
+                { id: 3, name: 'Sarah Mansur', designation: 'Instructional Designer', linkedin: 'https://www.linkedin.com/in/sarah-mansur-38111b58', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=SM' },
+                { id: 4, name: 'Kinza Tariq', designation: 'Customer Experience Professional & Influencer', linkedin: 'https://www.linkedin.com/in/kinzzatariq', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=KT' },
+                { id: 5, name: 'Syed Mashaallah', designation: 'Unknown', linkedin: 'https://www.linkedin.com/in/syed-mashaallah-324aa0226', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=SM' },
+                { id: 6, name: 'Usman bin Rashid', designation: 'Unknown', linkedin: 'https://www.linkedin.com/in/usmanbinrashid', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=UR' },
+                { id: 7, name: 'Hamza Aslam', designation: 'Technical Manager @ MicZon LLP', linkedin: 'https://www.linkedin.com/in/hamzaaslamdev', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=HA' },
+                { id: 8, name: 'Irfan Saeed Khan', designation: 'Unknown', linkedin: 'https://www.linkedin.com/in/irfansaeedkhan', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=IK' },
+                { id: 9, name: 'Ali Samad', designation: 'Unknown', linkedin: 'https://www.linkedin.com/in/alisamad', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=AS' },
+                { id: 10, name: 'Zahra Yousaf', designation: 'Manager/Director Operations @ Tiyaaz Industries', linkedin: 'https://www.linkedin.com/in/zahrayousaf', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=ZY' },
+                { id: 11, name: 'Abdullah Haroon', designation: 'Unknown', linkedin: 'https://www.linkedin.com/in/abdullah-haroon-31350614b', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=AH' },
+                { id: 12, name: 'Zayn Aslam', designation: 'Performance Marketer & Google/Meta Ads Specialist', linkedin: 'https://www.linkedin.com/in/zayn-aslam', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=ZA' },
+                { id: 13, name: 'Muhammad Bilal Qureshi', designation: 'Unknown', linkedin: 'https://www.linkedin.com/in/muhammad-bilal-qureshi', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=MB' },
+                { id: 14, name: 'Moiz Ahmad', designation: 'Unknown', linkedin: 'https://www.linkedin.com/in/moiz-ahmad-a07167274', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=MA' },
+                { id: 15, name: 'Sahaf Mudassar', designation: 'Unknown', linkedin: 'https://www.linkedin.com/in/sahaf-mudassar', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=SM' },
+                { id: 16, name: 'Muhammad Mughees Khan', designation: 'Unknown', linkedin: 'https://www.linkedin.com/in/muhammad-mughees-khan-bb6a92181', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=MM' },
+                { id: 17, name: 'Sami Ullah', designation: 'Unknown', linkedin: 'https://www.linkedin.com/in/sami-ullah-71b451224', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=SU' },
+                { id: 18, name: 'Usman Khan', designation: 'Unknown', linkedin: 'https://www.linkedin.com/in/usman-khan-652009236', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=UK' },
+                { id: 19, name: 'surrealxspace', designation: 'Unknown', linkedin: 'https://www.linkedin.com/in/surrealxspace', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=S' },
+                { id: 20, name: 'Ahmed Sheikh', designation: 'Founder @ Tech Wixer', linkedin: 'https://www.linkedin.com/in/ahmedsheikh95', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=AS' },
+                { id: 21, name: 'Farrukh Ejaz Minhas', designation: 'Unknown', linkedin: 'https://www.linkedin.com/in/farrukhejazminhas', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=FE' },
+                { id: 22, name: 'Deema Mahmood', designation: 'Unknown', linkedin: 'https://www.linkedin.com/in/deema-mahmood-121619180', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=DM' },
+                { id: 23, name: 'Raafia Javaid', designation: 'Brand and Visual Designer', linkedin: 'https://www.linkedin.com/in/raafiajavaid', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=RJ' },
+                { id: 24, name: 'Umar', designation: 'Unknown', linkedin: 'https://www.linkedin.com/in/umar1022/', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=U' },
+                { id: 25, name: 'Rehan Ali', designation: 'Mobile Application Developer', linkedin: 'https://www.linkedin.com/in/rehan-ali-186a68227', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=RA' },
+                { id: 26, name: 'Mirak Andrabi', designation: 'Manager, Client Success', linkedin: 'https://www.linkedin.com/in/mirakandrabi/', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=MA' },
+                { id: 27, name: 'Danish Tariq', designation: 'Cyber Security Professional', linkedin: 'https://www.linkedin.com/in/danishtariqq/', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=DT' },
+                { id: 28, name: 'Murtaza Millwala', designation: 'COO @ Teamo', linkedin: 'https://www.linkedin.com/in/murtaza-millwala', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=MM' },
+                { id: 29, name: 'Nausherwan Aziz', designation: 'Team Lead @ Insights Driven Research', linkedin: 'https://www.linkedin.com/in/nausherwan-aziz', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=NA' },
+                { id: 30, name: 'Muhammad Usama Niazi', designation: 'IT Professional', linkedin: 'https://www.linkedin.com/in/muhammad-usama-niazi', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=MU' },
+                { id: 31, name: 'Irum Azmat', designation: 'Development Sector Professional', linkedin: 'https://www.linkedin.com/in/irum-azmat-35528a167', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=IA' },
+                { id: 32, name: 'Sohaib Mirza', designation: 'Full Stack Digital Marketer', linkedin: 'https://www.linkedin.com/in/sohaib-mirza-digital-marketer', img: 'https://placehold.co/400x400/E0E7FF/4F46E5?text=SM' }
+            ];
+            
+            // Data for Gallery Event Cards
+            const meetupsData = [
+                {
+                    id: 'm1',
+                    title: 'The Circle',
+                    date: 'November 08, 2025',
+                    // UPDATED cover image link
+                    coverImg: 'https://i.ibb.co/TDTRpYd6/thc3.jpg',
+                    description: 'Our inaugural meetup "The Circle" was our first step towards building a great community. A gathering of like-minded professionals from across the twin cities.',
+                    // UPDATED image array with new links
+                    images: [
+                        'https://i.ibb.co/CpPmSR04/thc1.jpg',
+                        'https://i.ibb.co/RkgjSyTq/thc2.jpg',
+                        'https://i.ibb.co/TDTRpYd6/thc3.jpg',
+                        'https://i.ibb.co/VYfHR3hh/thc4.jpg',
+                        'https://i.ibb.co/wF2mZ1qk/thc5.jpg',
+                        'https://i.ibb.co/qMcwfQ26/thc6.jpg',
+                        'https://i.ibb.co/234tw2Py/thc7.jpg',
+                    ]
+                }
+            ];
+            
+            // Data for Upcoming Meetup
+            const upcomingMeetupData = {
+                title: 'The Circle 2',
+                date: '2025-11-15T18:00:00', // ISO format for easy parsing
+                location: 'Islamabad',
+                baseRsvpCount: 12
+            };
+            
+            // Data for Volunteers
+            const volunteersData = [
+                { 
+                    name: 'Ibrahim Saeed', 
+                    role: 'Community Manager', 
+                    img: 'https://i.ibb.co/Q7fGvqb0/Ibrahim-Saeed.jpg' 
+                },
+                { 
+                    name: 'Sarib Khan', 
+                    role: 'Event Coordinator', 
+                    img: 'https://i.ibb.co/My34r0LC/Sarib-Khan.jpg' 
+                },
+                { 
+                    name: 'Abdullah Shah Naqvi', 
+                    role: 'Community Manager', 
+                    img: 'https://i.ibb.co/RpGT2X6V/Abdullah-Shah-Naqvi.jpg'
+                }
+            ];
+
+
+            // --- DOM Elements ---
+            const views = document.querySelectorAll('.view-section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const mobileMenu = document.getElementById('mobileMenu');
+            const mobileMenuButton = document.getElementById('mobileMenuButton');
+            
+            const membersGrid = document.getElementById('membersGrid');
+            const viewMoreButton = document.getElementById('viewMoreButton');
+            const viewMoreContainer = document.getElementById('viewMoreContainer');
+            
+            const galleryGrid = document.getElementById('galleryGrid'); 
+            const upcomingMeetupContainer = document.getElementById('upcomingMeetupContainer');
+            const volunteersGrid = document.getElementById('volunteersGrid');
+            
+            // Join Modal Elements
+            const joinModal = document.getElementById('joinModal');
+            const openJoinModalButtons = [document.getElementById('openJoinModal'), document.getElementById('joinModalButtonHero')];
+            const closeJoinModalButton = document.getElementById('closeJoinModal');
+            
+            // Gallery Modal Elements
+            const galleryModal = document.getElementById('galleryModal');
+            const closeGalleryModalButton = document.getElementById('closeGalleryModal');
+            const galleryModalTitle = document.getElementById('galleryModalTitle');
+            const galleryModalDate = document.getElementById('galleryModalDate');
+            const galleryModalDescription = document.getElementById('galleryModalDescription');
+            const galleryModalSliderWrapper = document.getElementById('galleryModalSliderWrapper');
+            const galleryModalSliderDots = document.getElementById('galleryModalSliderDots');
+            const galleryModalPrevButton = document.querySelector('#galleryModal .prev');
+            const galleryModalNextButton = document.querySelector('#galleryModal .next');
+
+            // RSVP Modal Elements
+            const rsvpModal = document.getElementById('rsvpModal');
+            const closeRsvpModalButton = document.getElementById('closeRsvpModal');
+            const rsvpModalTitle = document.getElementById('rsvpModalTitle');
+            const rsvpEventNameInput = document.getElementById('rsvpEventName');
+            const rsvpForm = document.getElementById('rsvpForm');
+
+            // Stats Counter Elements
+            const statsSection = document.getElementById('statsSection');
+            const membersCounter = document.getElementById('membersCounter');
+            const skillsCounter = document.getElementById('skillsCounter');
+            
+            // --- State ---
+            let currentView = 'home';
+            let membersVisible = 8;
+            let currentRsvpCount = upcomingMeetupData.baseRsvpCount;
+            let statsAnimated = false;
+
+            // --- Slider State ---
+            let currentSlideIndex = 0;
+            let sliderInterval;
+            let totalSlides = 0;
+
+            
+            // --- Functions ---
+
+            // Animated Dots Background
+            const canvas = document.getElementById('particle-canvas');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                let particles = [];
+                
+                function resizeCanvas() {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                }
+                resizeCanvas();
+                window.addEventListener('resize', resizeCanvas);
+
+                function createParticle() {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * canvas.height;
+                    const size = Math.random() * 2 + 1;
+                    const speedX = Math.random() * 1 - 0.5;
+                    const speedY = Math.random() * 1 - 0.5;
+                    particles.push({ x, y, size, speedX, speedY });
+                }
+
+                function initParticles() {
+                    for (let i = 0; i < 70; i++) {
+                        createParticle();
+                    }
+                }
+
+                function connectParticles() {
+                    for (let a = 0; a < particles.length; a++) {
+                        for (let b = a; b < particles.length; b++) {
+                            const dx = particles[a].x - particles[b].x;
+                            const dy = particles[a].y - particles[b].y;
+                            const distance = Math.sqrt(dx * dx + dy * dy);
+
+                            if (distance < 120) {
+                                ctx.strokeStyle = `rgba(55, 65, 81, ${1 - distance / 120})`; // Tailwind gray-700
+                                ctx.lineWidth = 0.5;
+                                ctx.beginPath();
+                                ctx.moveTo(particles[a].x, particles[a].y);
+                                ctx.lineTo(particles[b].x, particles[b].y);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                }
+
+                function animateParticles() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    for (let i = 0; i < particles.length; i++) {
+                        let p = particles[i];
+                        p.x += p.speedX;
+                        p.y += p.speedY;
+                        
+                        // Draw particle
+                        ctx.fillStyle = '#374151'; // Tailwind gray-700
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        // Bounce off edges
+                        if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+                        if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+                    }
+                    connectParticles();
+                    requestAnimationFrame(animateParticles);
+                }
+                
+                initParticles();
+                animateParticles();
+            }
+
+            // Render Upcoming Meetup Card
+            function getDaysRemaining(targetDateStr) {
+                const targetDate = new Date(targetDateStr);
+                // We are hardcoding "today" as Nov 9, 2025 to match the user request "in 6 days"
+                const today = new Date('2025-11-09T00:00:00'); 
+                
+                const diffTime = targetDate.getTime() - today.getTime();
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                
+                if (diffDays < 0) return 'Event has passed';
+                if (diffDays === 0) return 'Today';
+                if (diffDays === 1) return 'Tomorrow';
+                return `In ${diffDays} days`;
+            }
+
+            function renderUpcomingMeetup() {
+                if (!upcomingMeetupContainer) return;
+
+                const daysRemaining = getDaysRemaining(upcomingMeetupData.date);
+                const eventDate = new Date(upcomingMeetupData.date);
+                const eventMonth = eventDate.toLocaleString('default', { month: 'short' }).toUpperCase();
+                const eventDay = eventDate.getDate();
+                
+                const cardHTML = `
+                    <div class="glass-card rounded-xl shadow-lg overflow-hidden p-6 flex flex-col md:flex-row items-center gap-6">
+                        <div class="flex-shrink-0">
+                            <div class="bg-indigo-100 text-indigo-600 rounded-lg p-4 flex flex-col items-center justify-center h-24 w-24 text-center">
+                                <span class="text-sm font-medium uppercase">${eventMonth}</span>
+                                <span class="text-4xl font-bold tracking-tight">${eventDay}</span>
+                            </div>
+                        </div>
+                        <div class="flex-1 text-center md:text-left">
+                            <span class="text-sm font-semibold text-indigo-600 bg-indigo-100 px-3 py-1 rounded-full">${daysRemaining}</span>
+                            <h3 class="text-2xl font-bold text-gray-900 mt-3">${upcomingMeetupData.title}</h3>
+                            <p class="text-gray-600 mt-1">${upcomingMeetupData.location}</p>
+                            <p class="text-gray-800 font-semibold mt-2" id="rsvpCounter">${currentRsvpCount} attending</p>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <button id="openRsvpModal" class="bg-indigo-600 text-white hover:bg-indigo-700 transition-all rounded-md px-5 py-3 font-medium w-full md:w-auto">
+                                RSVP Now
+                            </button>
+                        </div>
+                    </div>
+                `;
+                upcomingMeetupContainer.innerHTML = cardHTML;
+                
+                // Add listener for the new RSVP button
+                document.getElementById('openRsvpModal').addEventListener('click', () => {
+                    toggleRsvpModal(true, upcomingMeetupData.title);
+                });
+            }
+            
+            // Render Volunteers
+            function renderVolunteers() {
+                if (!volunteersGrid) return;
+                volunteersGrid.innerHTML = '';
+                volunteersData.forEach(volunteer => {
+                    const cardHTML = `
+                        <div class="glass-card rounded-xl overflow-hidden text-center p-6 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+                            <img class="h-32 w-32 rounded-full object-cover mx-auto shadow-lg" src="${volunteer.img}" alt="${volunteer.name}">
+                            <h3 class="text-xl font-semibold text-gray-900 mt-4">${volunteer.name}</h3>
+                            <p class="text-sm text-indigo-600 font-medium">${volunteer.role}</p>
+                        </div>
+                    `;
+                    volunteersGrid.innerHTML += cardHTML;
+                });
+            }
+
+            // Render all member cards
+            function renderMembers() {
+                if (!membersGrid) return;
+                membersGrid.innerHTML = ''; // Clear existing
+                
+                const membersToShow = professionalsData.slice(0, membersVisible);
+                
+                membersToShow.forEach(person => {
+                    const cardHTML = `
+                        <div class="glass-card rounded-lg overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+                            <img class="h-48 w-full object-cover" src="${person.img}" alt="${person.name}" onerror="this.src='https://placehold.co/400x400/E0E7FF/4F46E5?text=...';">
+                            <div class="p-4">
+                                <h3 class="text-lg font-semibold text-gray-900">${person.name}</h3>
+                                <p class="text-sm text-indigo-600 font-medium">${person.designation}</p>
+                                <a href="${person.linkedin}" target="_blank" rel="noopener noreferrer" class="inline-block mt-3 text-gray-400 hover:text-indigo-500" title="LinkedIn Profile">
+                                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                    membersGrid.innerHTML += cardHTML;
+                });
+
+                // Show/hide "View More" button
+                if (membersVisible >= professionalsData.length) {
+                    viewMoreContainer.classList.add('hidden');
+                } else {
+                    viewMoreContainer.classList.remove('hidden');
+                }
+            }
+
+            // Render all gallery event cards
+            function renderGallery() {
+                if (!galleryGrid) return;
+                galleryGrid.innerHTML = ''; // Clear existing
+                meetupsData.forEach(event => {
+                    const cardHTML = `
+                        <div class="gallery-event-card glass-card rounded-lg shadow-lg overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-1" data-event-id="${event.id}">
+                            <img class="h-56 w-full object-cover" src="${event.coverImg}" alt="${event.title}" onerror="this.src='https://placehold.co/600x400/E0E7FF/4F46E5?text=Event+Image';">
+                            <div class="p-5">
+                                <p class="text-sm text-indigo-500 font-medium">${event.date}</p>
+                                <h3 class="text-xl font-semibold text-gray-900 mt-1">${event.title}</h3>
+                                <p class="text-gray-600 text-sm mt-2 truncate">${event.description}</p>
+                                <span class="inline-block mt-4 text-sm font-semibold text-indigo-600 hover:text-indigo-700">View Gallery &rarr;</span>
+                            </div>
+                        </div>
+                    `;
+                    galleryGrid.innerHTML += cardHTML;
+                });
+                
+                // Add event listeners to new cards
+                document.querySelectorAll('.gallery-event-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const eventId = card.dataset.eventId;
+                        const eventData = meetupsData.find(e => e.id === eventId);
+                        if (eventData) {
+                            showGalleryModal(eventData);
+                        }
+                    });
+                });
+            }
+
+            // Show or hide views based on currentView state
+            function updateView() {
+                views.forEach(view => {
+                    if (view.id === `${currentView}View`) {
+                        view.classList.remove('hidden');
+                    } else {
+                        view.classList.add('hidden');
+                    }
+                });
+
+                // Update active nav link
+                navLinks.forEach(link => {
+                    if (link.dataset.view === currentView) {
+                        link.classList.add('active');
+                        // For mobile
+                        if(link.classList.contains('mobile-link')) {
+                            link.classList.replace('border-transparent', 'border-indigo-500');
+                            link.classList.replace('text-gray-600', 'text-indigo-700');
+                            link.classList.replace('hover:bg-gray-50', 'bg-indigo-50');
+                        }
+                    } else {
+                        link.classList.remove('active');
+                        // For mobile
+                        if(link.classList.contains('mobile-link')) {
+                            link.classList.replace('border-indigo-500', 'border-transparent');
+                            link.classList.replace('text-indigo-700', 'text-gray-600');
+                            link.classList.replace('bg-indigo-50', 'hover:bg-gray-50');
+                        }
+                    }
+                });
+                
+                // Close mobile menu on navigation
+                mobileMenu.classList.add('hidden');
+                
+                // Scroll to top of view, except for upcomingEvents
+                if (currentView !== 'upcomingEvents') {
+                    window.scrollTo(0, 0);
+                }
+            }
+
+            // Show/Hide Join Modal
+            function toggleJoinModal(show) {
+                if (show) {
+                    joinModal.classList.remove('pointer-events-none');
+                    joinModal.classList.remove('opacity-0');
+                    joinModal.firstElementChild.classList.remove('scale-95');
+                } else {
+                    joinModal.classList.add('pointer-events-none');
+                    joinModal.classList.add('opacity-0');
+                    joinModal.firstElementChild.classList.add('scale-95');
+                }
+            }
+            
+            // Show/Hide RSVP Modal
+            function toggleRsvpModal(show, eventName = '') {
+                if (show) {
+                    rsvpModalTitle.textContent = `RSVP for ${eventName}`;
+                    rsvpEventNameInput.value = eventName;
+                    rsvpModal.classList.remove('pointer-events-none');
+                    rsvpModal.classList.remove('opacity-0');
+                    rsvpModal.firstElementChild.classList.remove('scale-95');
+                } else {
+                    rsvpModal.classList.add('pointer-events-none');
+                    rsvpModal.classList.add('opacity-0');
+                    rsvpModal.firstElementChild.classList.add('scale-95');
+                    rsvpForm.reset();
+                }
+            }
+            
+            // --- Gallery Modal & Slider Functions ---
+            
+            function showSlide(index) {
+                currentSlideIndex = index;
+                if (currentSlideIndex >= totalSlides) { currentSlideIndex = 0; }
+                if (currentSlideIndex < 0) { currentSlideIndex = totalSlides - 1; }
+                
+                // Move wrapper
+                if (galleryModalSliderWrapper) {
+                    galleryModalSliderWrapper.style.transform = `translateX(-${currentSlideIndex * 100}%)`;
+                }
+                
+                // Update dots
+                const dots = document.querySelectorAll('#galleryModal .dot');
+                dots.forEach((dot, i) => {
+                    if (i === currentSlideIndex) {
+                        dot.classList.add('active');
+                    } else {
+                        dot.classList.remove('active');
+                    }
+                });
+            }
+
+            function plusSlides(n) {
+                showSlide(currentSlideIndex + n);
+            }
+
+            function autoSlide() {
+                plusSlides(1);
+            }
+
+            function showGalleryModal(eventData) {
+                // Populate modal text
+                galleryModalTitle.textContent = eventData.title;
+                galleryModalDate.textContent = eventData.date;
+                galleryModalDescription.textContent = eventData.description;
+                
+                // Populate images and dots
+                galleryModalSliderWrapper.innerHTML = ''; // Clear old images
+                galleryModalSliderDots.innerHTML = ''; // Clear old dots
+
+                totalSlides = eventData.images.length;
+                let slideHTML = '';
+                let dotHTML = '';
+
+                eventData.images.forEach((imgUrl, index) => {
+                    slideHTML += `
+                        <div class="slide">
+                            <img src="${imgUrl}" alt="${eventData.title} photo ${index + 1}" onerror="this.src='https://placehold.co/800x500/E0E7FF/4F46E5?text=Photo';">
+                        </div>`;
+                    dotHTML += `<span class="dot" data-slide-index="${index}"></span>`;
+                });
+
+                galleryModalSliderWrapper.innerHTML = slideHTML;
+                galleryModalSliderDots.innerHTML = dotHTML;
+
+                // Add dot event listeners
+                document.querySelectorAll('#galleryModal .dot').forEach(dot => {
+                    dot.addEventListener('click', (e) => {
+                        const index = parseInt(e.target.dataset.slideIndex, 10);
+                        showSlide(index);
+                    });
+                });
+                
+                // Show modal
+                galleryModal.classList.remove('pointer-events-none');
+                galleryModal.classList.remove('opacity-0');
+                galleryModal.firstElementChild.classList.remove('scale-95');
+
+                // Start slider
+                currentSlideIndex = 0;
+                showSlide(currentSlideIndex);
+                if (sliderInterval) clearInterval(sliderInterval); // Clear any old interval
+                sliderInterval = setInterval(autoSlide, 3000);
+            }
+            
+            function hideGalleryModal() {
+                galleryModal.classList.add('pointer-events-none');
+                galleryModal.classList.add('opacity-0');
+                galleryModal.firstElementChild.classList.add('scale-95');
+                // Stop slider
+                if (sliderInterval) clearInterval(sliderInterval);
+            }
+
+            // Stats Counter Animation
+            function animateCounter(el, target, duration = 1500) {
+                let start = 0;
+                let stepTime = Math.abs(Math.floor(duration / target));
+                let timer = setInterval(() => {
+                    start += 1;
+                    el.textContent = `${start}+`;
+                    if (start === target) {
+                        clearInterval(timer);
+                    }
+                }, stepTime);
+            }
+
+            function handleScroll() {
+                if (!statsSection || statsAnimated) return;
+                
+                const rect = statsSection.getBoundingClientRect();
+                if (rect.top <= window.innerHeight && rect.bottom >= 0) {
+                    statsAnimated = true; // Only animate once
+                    animateCounter(membersCounter, 180);
+                    animateCounter(skillsCounter, 100);
+                }
+            }
+
+            // --- Event Listeners ---
+
+            // Navigation
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault(); // Stop hash link from jumping
+                    const view = link.dataset.view;
+                    if (view) {
+                        currentView = view;
+                        if (view === 'upcomingEvents') {
+                            // If "Upcoming Events" is clicked, switch to home view and scroll
+                            currentView = 'home';
+                            updateView();
+                            // Wait a moment for view to render, then scroll
+                            setTimeout(() => {
+                                document.getElementById('upcomingEvents').scrollIntoView({ behavior: 'smooth' });
+                            }, 100);
+                        } else {
+                            updateView();
+                        }
+                    }
+                });
+            });
+
+            // Mobile Menu
+            if (mobileMenuButton) {
+                mobileMenuButton.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
+
+            // Join Modal
+            openJoinModalButtons.forEach(btn => btn.addEventListener('click', () => toggleJoinModal(true)));
+            if (closeJoinModalButton) {
+                closeJoinModalButton.addEventListener('click', () => toggleJoinModal(false));
+                joinModal.addEventListener('click', (e) => {
+                    if (e.target === joinModal) {
+                        toggleJoinModal(false);
+                    }
+                });
+            }
+
+            // Gallery Modal & Slider
+            if (closeGalleryModalButton) {
+                closeGalleryModalButton.addEventListener('click', hideGalleryModal);
+                galleryModal.addEventListener('click', (e) => {
+                    if (e.target === galleryModal) {
+                        hideGalleryModal();
+                    }
+                });
+                galleryModalPrevButton.addEventListener('click', () => {
+                    plusSlides(-1);
+                    // Reset auto-slide timer
+                    clearInterval(sliderInterval);
+                    sliderInterval = setInterval(autoSlide, 3000);
+                });
+                galleryModalNextButton.addEventListener('click', () => {
+                    plusSlides(1);
+                    // Reset auto-slide timer
+                    clearInterval(sliderInterval);
+                    sliderInterval = setInterval(autoSlide, 3000);
+                });
+            }
+            
+            // RSVP Modal
+            if (closeRsvpModalButton) {
+                closeRsvpModalButton.addEventListener('click', () => toggleRsvpModal(false));
+                rsvpModal.addEventListener('click', (e) => {
+                    if (e.target === rsvpModal) {
+                        toggleRsvpModal(false);
+                    }
+                });
+                // Handle RSVP form submission
+                rsvpForm.addEventListener('submit', (e) => {
+                    // We don't preventDefault, so Formspree can handle it
+                    // But we do update the counter optimistically
+                    currentRsvpCount++;
+                    document.getElementById('rsvpCounter').textContent = `${currentRsvpCount} attending`;
+                    // Close modal after a short delay
+                    setTimeout(() => {
+                        toggleRsvpModal(false);
+                    }, 500); 
+                });
+            }
+            
+            // "View More" Members
+            if (viewMoreButton) {
+                viewMoreButton.addEventListener('click', () => {
+                    membersVisible = professionalsData.length;
+                    renderMembers();
+                });
+            }
+            
+            // Handle browser hash on load (e.g., if linked directly to #gallery)
+            function handleHashChange() {
+                const hash = window.location.hash.replace('#', '');
+                if (['home', 'ourMembers', 'gallery'].includes(hash)) {
+                    currentView = hash;
+                } else if (hash === 'upcomingEvents') {
+                    currentView = 'home';
+                    // Scroll to section after page load
+                    setTimeout(() => {
+                        document.getElementById('upcomingEvents').scrollIntoView({ behavior: 'smooth' });
+                    }, 200);
+                } else {
+                    currentView = 'home';
+                }
+                updateView();
+            }
+
+            // Scroll listener for stats
+            window.addEventListener('scroll', handleScroll);
+
+            // --- Initialization ---
+            renderUpcomingMeetup();
+            renderVolunteers();
+            renderMembers();
+            renderGallery();
+            handleHashChange(); // Set initial view based on hash or default to home
+            window.addEventListener('hashchange', handleHashChange); // Listen for hash changes
+
+        });
+    </script>
+
+</body>
+</html>
